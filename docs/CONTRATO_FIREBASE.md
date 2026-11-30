@@ -1,7 +1,7 @@
 # Contrato de datos de FROSTER en Firebase Realtime Database
 
-Proyecto `sqliteemi`, base `https://sqliteemi-default-rtdb.firebaseio.com`. Todo vive bajo el nodo
-**`froster/`**. El ESP32, la app Android y el tablero React leen y escriben estas mismas rutas:
+Desde el firmware 2.1 el nodo vive en el proyecto **IoTConNodeMCU**, junto al nodo `tarjetas/` que ya
+usaba ese proyecto (las E1 y E2 usaron `sqliteemi`). Todo vive bajo el nodo **`froster/`**. El ESP32, la app Android y el tablero React leen y escriben estas mismas rutas:
 si algo cambia aquí, cambia en los tres.
 
 ```
@@ -11,7 +11,9 @@ froster/
 ├── config/        app y web escriben · ESP32 lee (stream)
 ├── ack/           ESP32 escribe · app y web leen (confirmación de comandos)
 ├── dispositivo/   ESP32 escribe · app y web leen
-└── eventos/       ESP32 agrega (push) · app y web leen
+├── eventos/       ESP32 agrega (push) · app y web leen
+└── ui/layout      administrador escribe · web lee (firmware 2.1)
+roles/{uid}        "admin"; se asigna desde la consola (firmware 2.1)
 ```
 
 ## Por qué está separado así
@@ -120,6 +122,35 @@ Cada evento es un hijo con id automático (`push`), así nunca se sobrescriben.
 
 `pico` = la cámara pasó el objetivo + 2.5 °C. Estos son los **picos de temperatura excedidos** que el
 Proyecto 1 pide guardar en Room. Para leer los últimos: `orderByKey().limitToLast(20)`.
+
+## Cambios del firmware 2.1
+
+El firmware 2.1 (PR #3) agrega lo siguiente sin romper lo anterior. El árbol completo está dibujado en
+[`diagramas/FROSTER_arbol_firebase.png`](../diagramas/FROSTER_arbol_firebase.png).
+
+| Ruta | Nuevo en 2.1 | Para qué |
+|---|---|---|
+| `config/ajustes/` | `congela_aviso`, `congela_corte`, `congela_rearme`, `fuga_umbral`, `t_min_on_s`, `t_min_off_s`, `t_confirma_s`, `t_precirc_s`, `t_postcirc_s`, `pwm_n1..n3`, `pwm_hz`, `cal_camara`, `cal_humedad`, `cal_bloque` | Cambiar umbrales, tiempos, PWM y calibración **en vivo**, sin volver a cargar el firmware |
+| `config/accion`, `config/accion_id` | `reiniciar`, `reset_horas`, `reset_caidas`, `probar_bomba`, `probar_celda_a`, `probar_celda_b`, `probar_buzzer`, `probar_led` | Acciones de una sola vez; el `accion_id` evita repetirlas |
+| `config/origen` | `"app"` o `"web"` | Quién mandó la última orden (se muestra en el historial) |
+| `estado/` | `pwm_fans`, `pwm_auto`, `pwm_hz`, `silencio`, `congelado`, `sin_hielo`, `esperando`, `motivo`, `prueba`, `prueba_resultado`, `horas_a`, `horas_b`, `ajustes/` | Lo que el ESP32 está aplicando de verdad, incluidos los ajustes vigentes |
+| `dispositivo/` | `canal`, `caidas_wifi`, `temp_chip`, `cpu_mhz`, `heap_libre_kb`, `heap_min_kb`, `sketch_kb`, `sketch_libre_kb`, `ultimo_reinicio`, `firmware` | Diagnóstico de la placa para el tablero |
+| `eventos/{id}/tipo` | `nivel`, `alerta`, `pico`, `sistema` | Los avisos se agrupan por tipo en la app y en la web |
+| `ui/layout` | lista de `{id, w (1-4), min}` | Orden y tamaño de las ventanas del tablero web |
+| `roles/{uid}` | `"admin"` | Permisos por rol en las reglas |
+
+### Reglas por rol
+
+`firebase/database.rules.json`:
+
+- La placa se identifica por `auth.token.email === 'esp32@correo.com'` y es la única que escribe
+  `lecturas`, `estado`, `ack`, `dispositivo` y `eventos`.
+- Cualquier usuario con sesión puede escribir `config/setpoint`, `config/modo`, `config/cmd_id` y
+  `config/origen`.
+- El resto de `config` (celdas manuales, PWM, acciones y `ajustes`) y `ui/layout` necesitan
+  `roles/{uid} = "admin"`.
+- Cada valor se valida por tipo y rango (por ejemplo, `setpoint` entre 15 y 40, `fuga_umbral` entre
+  10 y 90). Una clave que no está en las reglas se rechaza.
 
 ## Ejemplo completo
 

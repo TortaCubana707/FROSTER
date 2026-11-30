@@ -21,13 +21,15 @@ contrato, el ESP32 no lo va a entender.
 
 ## Ramas
 
-| Rama | Para qué | Quién |
-|---|---|---|
-| `main` | Lo que ya funciona y se entregó | Se actualiza con Pull Requests |
-| `e1-prototipo-firmware` | Entrega E1 (congelada) | — |
-| `e2-firebase` | Entrega E2: firmware con stream, ack y telemetría filtrada | Emilio |
-| `e3-android` | Entrega E3: app Android | Kevin |
-| `e4-react` | Entrega E4: tablero React | Kevin |
+| Rama | Para qué | Quién | Estado |
+|---|---|---|---|
+| `main` | Lo que ya funciona y se entregó | Se actualiza con Pull Requests | — |
+| `e1-prototipo-firmware` | Entrega E1 (congelada) | Emilio | Entregada |
+| `e2-firebase` | Entrega E2: firmware con stream, ack y telemetría filtrada | Emilio | Unida a `main` (PR #4) |
+| `firmware-2.1` | Ajustes en vivo, acciones, diagnóstico y reglas por rol | Kevin | Unida a `e2-firebase` (PR #3) |
+| `e3-android` | Entregas E3 y E5: app Android con Room y modo sin conexión | Kevin | Unida a `main` (PR #1) |
+| `e4-react` | Entrega E4: tablero React | Kevin | Unida a `main` (PR #2) |
+| `e6-documentacion` | Entrega E6: manual técnico, diagramas y README | Emilio | PR #5 |
 
 Flujo de trabajo:
 
@@ -42,13 +44,13 @@ Para poder hacer `push`, Emilio debe agregar a cada integrante en **Settings →
 
 ## Cuenta de Firebase
 
-Proyecto `sqliteemi`. La app y la web piden correo y contraseña en su pantalla de inicio; **la
+Proyecto **IoTConNodeMCU** desde el firmware 2.1 (antes `sqliteemi`). La app y la web piden correo y contraseña en su pantalla de inicio; **la
 contraseña nunca se escribe en el código**. Emilio la comparte por mensaje privado, no por el
 repositorio.
 
 ## Antes de probar la app o la web
 
-El ESP32 tiene que estar encendido con el firmware de la rama `e2-firebase` (escribe en `froster/`).
+El ESP32 tiene que estar encendido con el firmware 2.1 de `main` (escribe en `froster/`).
 Si dice "SIN DATOS DEL ESP32", la placa está apagada o tiene el firmware anterior.
 
 Más detalle de cada entregable: [E3_ANDROID.md](E3_ANDROID.md) y [E4_REACT.md](E4_REACT.md).
