@@ -1,5 +1,7 @@
 <resources>
-    <style name="Theme.Froster" parent="Theme.Material3.DayNight">
+    <!-- Sin la barra del sistema: cada pantalla pone la suya (MaterialToolbar) y Bordes.java la acomoda
+         debajo de la barra de estado, que Android 15+ ya no reserva. -->
+    <style name="Theme.Froster" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/frio</item>
     </style>
 </resources>
