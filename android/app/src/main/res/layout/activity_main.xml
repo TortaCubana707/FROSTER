@@ -3,11 +3,29 @@
   Pantalla principal de FROSTER. Orden pensado para leerse de arriba abajo en un vistazo:
   1) ¿llegan datos?  2) ¿hay alerta?  3) qué decidió el ESP32  4) lecturas  5) controles  6) historia.
 -->
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <!-- Barra de arriba: Bordes.java le suma el alto de la barra de estado -->
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/barra_app"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/barra"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize" />
+    </com.google.android.material.appbar.AppBarLayout>
+
+<ScrollView
     android:id="@+id/raiz"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="0dp"
+    android:layout_weight="1">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -286,3 +304,4 @@
             android:text="@string/ver_historial" />
     </LinearLayout>
 </ScrollView>
+</LinearLayout>

@@ -39,6 +39,8 @@ public class HistorialActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_historial);
+        setSupportActionBar(findViewById(R.id.barra));
+        Bordes.aplicar(findViewById(R.id.barra_app), findViewById(R.id.contenido_historial));
         if (getSupportActionBar() != null) getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         repo = Repositorio.de(this);
         vacio = findViewById(R.id.txt_vacio);

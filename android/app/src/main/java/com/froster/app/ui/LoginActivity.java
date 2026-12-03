@@ -21,6 +21,7 @@ public class LoginActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         if (FirebaseAuth.getInstance().getCurrentUser() != null) { abrirTablero(); return; }
         setContentView(R.layout.activity_login);
+        Bordes.aplicar(null, findViewById(R.id.contenido_login));
 
         EditText correo = findViewById(R.id.txt_correo);
         EditText clave = findViewById(R.id.txt_clave);
