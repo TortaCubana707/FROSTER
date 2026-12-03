@@ -539,10 +539,16 @@ void atenderNube() {
     }
   }
 
-  // 4. Lecturas, estado, dispositivo y eventos, revisados cada segundo
+  // 4. Lecturas, estado, dispositivo y eventos, revisados cada segundo. Si la alerta
+  //    cambio se publica en ese momento: la app y el tablero la ven en menos de 1 s.
   static uint32_t tRevision = 0, tReporte = 0;
-  if (millis() - tRevision >= 1000UL) {
+  static uint8_t alertaPublicada = A_NINGUNA;
+  portENTER_CRITICAL(&mux);
+  const uint8_t alertaAhora = gSalidas.alerta;
+  portEXIT_CRITICAL(&mux);
+  if (millis() - tRevision >= 1000UL || alertaAhora != alertaPublicada) {
     tRevision = millis();
+    alertaPublicada = alertaAhora;
     publicar();
   }
 

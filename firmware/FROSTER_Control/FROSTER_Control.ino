@@ -27,7 +27,8 @@
  *
  * SIN BLOQUEOS
  *   No hay ni un delay(): el loop() reparte su trabajo con millis() (red cada
- *   3 s, LCD cada 3 s, OLED cada 1 s, una nota del buzzer cuando toca) y la
+ *   1 s, o al instante si cambia la alerta; LCD cada 3 s, OLED cada 1 s, una
+ *   nota del buzzer cuando toca) y la
  *   tarea de control corre cada 2 s en su propio hilo de FreeRTOS. Si se cae
  *   el WiFi, vigilarWiFi() lo reintenta cada 10 s sin detener nada. Los
  *   comandos de la app llegan por un stream de Firebase y la telemetria se
@@ -93,7 +94,7 @@
 #define RUTA_ACK         RUTA_BASE "/ack"
 #define RUTA_DISPOSITIVO RUTA_BASE "/dispositivo"
 #define RUTA_EVENTOS     RUTA_BASE "/eventos"
-#define FIRMWARE_VERSION "2.1"
+#define FIRMWARE_VERSION "2.1.1"
 
 /* --- Pines --- */
 #define DHTPIN       4
