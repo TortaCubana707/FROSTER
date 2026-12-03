@@ -33,9 +33,21 @@ float leerFuga() {
 #endif
 }
 
+/* La fuga manda sobre lo que haya decidido el control: todo apagado y su alerta.
+   Se usa en dos lugares: al confirmarla (vigilarFuga) y al final de cada vuelta del
+   control, por si la fuga se confirmo mientras este decidia. */
+static void marcarFuga(Salidas &s) {
+  s.bomba = false;
+  s.celdaA = false;
+  s.celdaB = false;
+  s.motivo = M_FUGA;
+  s.alerta = A_FUGA;
+}
+
 /* Vigilancia rapida de la fuga, desde el loop cada 50 ms. Al confirmarla corta la bomba
-   y las celdas en ese momento, sin esperar la siguiente vuelta del control (2 s); el
-   control la ve en gFuga y mantiene todo apagado, con su alerta, LED y buzzer. */
+   y las celdas en ese momento, sin esperar la siguiente vuelta del control (2 s), y
+   marca la alerta en gSalidas: el LED, el buzzer y la nube la ven en esta misma vuelta
+   del loop(). Antes la alerta esperaba al control, hasta 2 s despues del corte. */
 void vigilarFuga() {
   static uint32_t tLectura = 0;
   static FiltroFuga filtro = {};
@@ -53,6 +65,7 @@ void vigilarFuga() {
   portENTER_CRITICAL(&mux);
   gFuga = fuga;
   gFugaPct = pct;
+  if (fuga) marcarFuga(gSalidas);
   portEXIT_CRITICAL(&mux);
 }
 
@@ -129,6 +142,7 @@ void tareaControl(void *arg) {
 
     // Si la fuga se confirmo mientras se decidia, gana la fuga: nada se vuelve a encender
     const bool corte = gFuga;
+    if (corte) marcarFuga(s);
     ledcWrite(PIN_BOMBA, corte ? 0 : cicloVentilacion(s));
     digitalWrite(PIN_CELDA_A, !corte && s.celdaA ? HIGH : LOW);
     digitalWrite(PIN_CELDA_B, !corte && s.celdaB ? HIGH : LOW);
