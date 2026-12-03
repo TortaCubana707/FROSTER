@@ -21,6 +21,11 @@ static int ultimoBuzzer = -1;   // 0 silencio en bajo, 1 silencio en alto, 2 son
 void ledcWrite(uint8_t p, uint32_t d){ if(p==32)R=d; if(p==33)G=d; if(p==13)B=d; if(p==23 && d==1023) ultimoBuzzer=1; }
 uint32_t ledcWriteTone(uint8_t, uint32_t f){ tonos.push_back({T,(int)f}); ultimoBuzzer = f ? 2 : 0; return f; }
 bool ledcAttach(uint8_t, uint32_t, uint8_t){ return true; }
+// v2.1: lo que senales.ino lee del control remoto (silencio y pruebas desde el tablero)
+static volatile bool gSilencio = false;
+enum Prueba : uint8_t { P_NINGUNA = 0, P_BOMBA, P_CELDA_A, P_CELDA_B, P_BUZZER, P_LED };
+static volatile uint8_t gPrueba = P_NINGUNA;
+static volatile uint32_t gPruebaHasta = 0;
 #include "senales_extraidas.h"
 int fallas=0;
 #define OK(c,...) do{ if(!(c)){fallas++; printf("  [FALLA] " __VA_ARGS__); printf("\n");} }while(0)
